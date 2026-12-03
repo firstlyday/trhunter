@@ -2103,7 +2103,6 @@ function main()
 		updateCheckStarted = true
 
 		if type(downloadUrlToFile) ~= 'function' then
-			print('[TR-HUNTER Update] downloadUrlToFile недоступна')
 			return
 		end
 
@@ -2113,36 +2112,22 @@ function main()
 
 			local stamp = tostring(os.time()) .. '_' .. tostring(math.floor((os.clock() % 1) * 1000))
 			local tempJson = getWorkingDirectory() .. '\\config\\trhunter\\update_' .. stamp .. '.json'
-			print('[TR-HUNTER Update] Запрашиваю манифест: ' .. tostring(UPDATE_JSON_URL))
 
 			local okJson = pcall(downloadUrlToFile, UPDATE_JSON_URL, tempJson, function(_, status)
-				print('[TR-HUNTER Update] JSON status = ' .. tostring(status))
 				if status == 58 then
 					local f = io.open(tempJson, 'r')
-					if not f then
-						print('[TR-HUNTER Update] Не удалось открыть tempJson: ' .. tostring(tempJson))
-						return
-					end
+					if not f then return end
 					local raw = f:read('*a')
 					f:close()
 					pcall(os.remove, tempJson)
 
-					if not raw or raw == '' then
-						print('[TR-HUNTER Update] Пустой ответ манифеста')
-						return
-					end
+					if not raw or raw == '' then return end
 
 					local remoteVer = raw:match('"version"%s*:%s*"([^"]+)"')
 					local downloadUrl = raw:match('"url"%s*:%s*"([^"]+)"')
-					print('[TR-HUNTER Update] remoteVer=' .. tostring(remoteVer) .. ', currentVer=' .. tostring(CURRENT_VERSION) .. ', url=' .. tostring(downloadUrl))
-
-					if not remoteVer or not downloadUrl or downloadUrl == '' then
-						print('[TR-HUNTER Update] Не удалось распарсить version или url из JSON')
-						return
-					end
+					if not remoteVer or not downloadUrl or downloadUrl == '' then return end
 
 					if not isNewerVersion(remoteVer, CURRENT_VERSION) then
-						print('[TR-HUNTER Update] Обновление не требуется (remote <= current)')
 						return
 					end
 
@@ -2150,16 +2135,11 @@ function main()
 
 					local scriptObj = thisScript()
 					local currentPath = scriptObj and scriptObj.path
-					print('[TR-HUNTER Update] currentPath=' .. tostring(currentPath))
-					if not currentPath or currentPath == '' then
-						print('[TR-HUNTER Update] Пустой currentPath')
-						return
-					end
+					if not currentPath or currentPath == '' then return end
 
 					local tempFile = currentPath .. '.' .. stamp .. '.new'
 
 					local okDl = pcall(downloadUrlToFile, downloadUrl, tempFile, function(_, dlStatus)
-						print('[TR-HUNTER Update] DL status = ' .. tostring(dlStatus))
 						if dlStatus == 58 then
 							local check = io.open(tempFile, 'rb')
 							local size = 0
@@ -2167,13 +2147,10 @@ function main()
 								size = check:seek('end')
 								check:close()
 							end
-							print('[TR-HUNTER Update] Скачанный размер = ' .. tostring(size))
 
 							if size > 100 then
-								local removed, remErr = os.remove(currentPath)
-								print('[TR-HUNTER Update] os.remove: ' .. tostring(removed) .. ', err: ' .. tostring(remErr))
-								local renamed, renErr = os.rename(tempFile, currentPath)
-								print('[TR-HUNTER Update] os.rename: ' .. tostring(renamed) .. ', err: ' .. tostring(renErr))
+								pcall(os.remove, currentPath)
+								local renamed = pcall(os.rename, tempFile, currentPath)
 								if renamed then
 									message('Обновлено до версии ' .. remoteVer .. '. Перезагрузка...')
 									lua_thread.create(function()
@@ -2194,14 +2171,12 @@ function main()
 					end)
 
 					if not okDl then
-						print('[TR-HUNTER Update] Ошибка вызова downloadUrlToFile для файла')
 						pcall(os.remove, tempFile)
 					end
 				end
 			end)
 
 			if not okJson then
-				print('[TR-HUNTER Update] Ошибка вызова downloadUrlToFile для JSON')
 				pcall(os.remove, tempJson)
 			end
 		end)
