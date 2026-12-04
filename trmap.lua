@@ -46,9 +46,9 @@ local RS = {
     zoneSavedAt = nil,
     lastSessionAt = nil,
     pointDistance = 2.0,
-	pointsFile = getWorkingDirectory() .. '\\config\\klad_points.txt',
-	configFile = getWorkingDirectory() .. '\\config\\tr_hunter_config.json',
-	dropLogFile = getWorkingDirectory() .. '\\config\\trhunter\\drop_log.json',
+    pointsFile = getWorkingDirectory() .. '\\config\\klad_points.txt',
+    configFile = getWorkingDirectory() .. '\\config\\tr_hunter_config.json',
+    dropLogFile = getWorkingDirectory() .. '\\config\\trhunter\\drop_log.json',
     activationCommand = 'trmap',
     registeredCommand = nil,
 
@@ -227,6 +227,7 @@ local function startTreasureDropWindow()
     RS.drop.windowUntil = os.clock() + (RS.drop.windowSeconds or TREASURE_DROP_WINDOW)
     armExtraCheckpointWindow(EXTRA_CP_WINDOW_SEC)
 end
+
 -- =========================================
 -- ПАЛИТРА ИНТЕРФЕЙСА
 -- =========================================
@@ -319,16 +320,17 @@ end
 local function ensureConfigDir()
     local configPath = getWorkingDirectory() .. '\\config'
     local trhunterPath = configPath .. '\\trhunter'
+    local tmpPath = trhunterPath .. '\\tmp'
 
-    -- Создаём config, если её нет
     if doesDirectoryExist and createDirectory then
         if not doesDirectoryExist(configPath) then
             createDirectory(configPath)
         end
-
-        -- Создаём trhunter внутри config
         if not doesDirectoryExist(trhunterPath) then
             createDirectory(trhunterPath)
+        end
+        if not doesDirectoryExist(tmpPath) then
+            createDirectory(tmpPath)
         end
     end
 end
@@ -375,7 +377,6 @@ local function saveDrop(drop)
 
     local drops = {}
 
-    -- Загружаем существующий JSON
     local f = io.open(RS.dropLogFile, 'r')
     if f then
         local content = f:read('*a')
@@ -391,7 +392,6 @@ local function saveDrop(drop)
 
     local found = false
 
-    -- Ищем предмет с таким же названием и датой
     for _, item in ipairs(drops) do
         if item.name == drop.name and item.date == drop.date then
             item.amount = (tonumber(item.amount) or 0) + (tonumber(drop.amount) or 0)
@@ -401,12 +401,10 @@ local function saveDrop(drop)
         end
     end
 
-    -- Если за эту дату предмет ещё не выпадал
     if not found then
         table.insert(drops, drop)
     end
 
-    -- Кодируем JSON
     local ok, encoded = pcall(encodeJson, drops)
     if not ok or not encoded then
         sampAddChatMessage('{FF4444}[DropLog] Ошибка кодирования JSON!', -1)
@@ -473,7 +471,6 @@ local function recordDrop(name, itemId, amount, source)
 end
 
 local function processCef(text)
-
     local eventName =
         text:match("window%.executeEvent%('%s*(.-)%s*',")
         or text:match('window%.executeEvent%("%s*(.-)%s*",')
@@ -494,10 +491,10 @@ local function processCef(text)
     local itemId = tonumber(text:match('"imageId"%s*:%s*(%-?%d+)'))
     local amount = tonumber(text:match('"tag"%s*:%s*"%+(%d+)"'))
 
-	lua_thread.create(function()
-		wait(400)
-		recordDrop(name, itemId, amount, 'CEF')
-	end)
+    lua_thread.create(function()
+        wait(400)
+        recordDrop(name, itemId, amount, 'CEF')
+    end)
 end
 
 function onReceivePacket(id, bs)
@@ -1107,7 +1104,6 @@ local function updateRadarBlipsByRadius()
     local removeDist = maxDist + 15.0
     local px, py, pz = getCharCoordinates(PLAYER_PED)
 
-    -- Удаляем блипы только когда игрок отошёл заметно дальше радиуса (гистерезис 15 м)
     for i = #RS.pointBlips, 1, -1 do
         local item = RS.pointBlips[i]
         local dist = getDistanceBetweenCoords3d(item.x, item.y, item.z, px, py, pz)
@@ -1119,7 +1115,6 @@ local function updateRadarBlipsByRadius()
         end
     end
 
-    -- Показываем блип 56 для всех точек из RS.radarPoints в пределах maxDist
     for _, pt in ipairs(RS.radarPoints) do
         local dist = getDistanceBetweenCoords3d(pt.x, pt.y, pt.z, px, py, pz)
         if dist <= maxDist then
@@ -1303,30 +1298,27 @@ end
 local activeExtraBlip = nil
 local extraTargetBlips = {}
 
--- Установка именно RaceCheckpoint для выбранной точки доп. клада.
 local function sendClientRaceCheckpoint(x, y, z, size)
     local bs = raknetNewBitStream()
-    raknetBitStreamWriteInt8(bs, 0) -- тип race checkpoint: обычный
+    raknetBitStreamWriteInt8(bs, 0)
     raknetBitStreamWriteFloat(bs, x)
     raknetBitStreamWriteFloat(bs, y)
     raknetBitStreamWriteFloat(bs, z)
-    -- Точка направления стрелки; для одиночной метки используем ту же точку.
     raknetBitStreamWriteFloat(bs, x)
     raknetBitStreamWriteFloat(bs, y)
     raknetBitStreamWriteFloat(bs, z)
     raknetBitStreamWriteFloat(bs, size or 2.0)
-    raknetEmulRpcReceiveBitStream(38, bs) -- RPC_SetRaceCheckpoint
+    raknetEmulRpcReceiveBitStream(38, bs)
     raknetDeleteBitStream(bs)
 end
 
 local function disableClientRaceCheckpoint()
     local bs = raknetNewBitStream()
-    raknetEmulRpcReceiveBitStream(39, bs) -- RPC_DisableRaceCheckpoint
+    raknetEmulRpcReceiveBitStream(39, bs)
     raknetDeleteBitStream(bs)
 end
 
 local function clearActiveExtraTarget()
-    -- \xd0\xb0\xd0\xb2\xd0\xb0\xd1\x80\xd0\xb8\xd0\xb9\xd0\xbd\xd0\xbe \xd1\x81\xd0\xbd\xd0\xb8\xd0\xbc\xd0\xb0\xd0\xb5\xd0\xbc \xd0\xb2\xd1\x81\xd0\xb5 \xd0\xb1\xd0\xbb\xd0\xb8\xd0\xbf\xd1\x8b \xd0\xb4\xd0\xbe\xd0\xbf. \xd0\xbc\xd0\xb5\xd1\x82\xd0\xba\xd0\xb8
     if type(disableClientRaceCheckpoint) == 'function' then
         pcall(disableClientRaceCheckpoint)
     end
@@ -1348,19 +1340,17 @@ end
 local function setExtraTarget(x, y, z)
     clearActiveExtraTarget()
 
-    -- Ставит RaceCheckpoint для выбранного дополнительного клада.
     sendClientRaceCheckpoint(x, y, z, 2.0)
     activeExtraCp = true
 
-    -- Дублируем красным квадратом на большой карте (ESC -> Карта)
     if type(addBlipForCoord) == 'function' then
         local ok, blip = pcall(addBlipForCoord, x, y, z)
         if ok and blip then
             if type(changeBlipColour) == 'function' then
-                pcall(changeBlipColour, blip, 0) -- 0 = красный цвет
+                pcall(changeBlipColour, blip, 0)
             end
             if type(changeBlipDisplay) == 'function' then
-                pcall(changeBlipDisplay, blip, 3) -- показывать на радаре и на большой карте
+                pcall(changeBlipDisplay, blip, 3)
             end
             activeExtraBlip = blip
             extraTargetBlips[#extraTargetBlips + 1] = blip
@@ -1440,16 +1430,11 @@ local function flushPendingExtraCheckpoint()
     end
 end
 
--- Для поиска дополнительных кладов учитываем только серверный RaceCheckpoint.
--- Обычный SetCheckpoint больше не записывается в список доп. кладов.
 function sampev.onSetRaceCheckpoint(cpType, position, nextPosition, size)
     if RS.enabled and position then
         addExtraCheckpoint(position.x, position.y, position.z)
     end
 end
-
--- Не удаляем сохранённые точки по RPC отключения: сервер может отключать
--- чекпоинты по другим причинам. Удаление найденной точки выполняет основной цикл.
 
 -- =========================================
 -- ИНТЕРФЕЙС MIMGUI
@@ -1496,11 +1481,11 @@ end, function()
         RS.ui.activeTab[0] = 1
     end
 
-	if RS.extraCheckpoints and #RS.extraCheckpoints > 0 then
-		if imgui.Button(u8('Доп. клады (' .. #RS.extraCheckpoints .. ')'), imgui.ImVec2(-1, 31)) then
-			RS.ui.activeTab[0] = 4
-		end
-	end
+    if RS.extraCheckpoints and #RS.extraCheckpoints > 0 then
+        if imgui.Button(u8('Доп. клады (' .. #RS.extraCheckpoints .. ')'), imgui.ImVec2(-1, 31)) then
+            RS.ui.activeTab[0] = 4
+        end
+    end
 
     if imgui.Button(u8'Точки', imgui.ImVec2(-1, 31)) then
         RS.ui.activeTab[0] = 2
@@ -1931,7 +1916,7 @@ end, function()
             end
         end
 
-        imgui.EndChild() -- ##drop_list_scroll
+        imgui.EndChild()
 
         imgui.Spacing()
 
@@ -1989,7 +1974,7 @@ end, function()
             function() clearAllStats() end
         )
 
-        imgui.EndChild() -- ##drop_overview
+        imgui.EndChild()
 
     -- ДОП. КЛАДЫ
     elseif RS.ui.activeTab[0] == 4 then
@@ -2028,7 +2013,6 @@ end, function()
                 px, py, pz = getCharCoordinates(PLAYER_PED)
             end
 
-            -- Показываем дополнительные клады по расстоянию: ближайшие сверху.
             local sortedCheckpoints = {}
             for originalIndex, cp in ipairs(RS.extraCheckpoints) do
                 local distance = hasPed
@@ -2069,118 +2053,242 @@ end, function()
     imgui.End()
 end)
 
+-- =========================================
+-- АВТООБНОВЛЕНИЕ
+-- =========================================
+
+local updateCheckStarted = false
+local pendingUpdate = nil
+
+local function parseVersionParts(ver)
+    local parts = {}
+    for num in tostring(ver or ''):gmatch('%d+') do
+        table.insert(parts, tonumber(num) or 0)
+    end
+    return parts
+end
+
+local function isNewerVersion(remoteVer, localVer)
+    local r = parseVersionParts(remoteVer)
+    local l = parseVersionParts(localVer)
+    local maxLen = math.max(#r, #l)
+    for i = 1, maxLen do
+        local rv = r[i] or 0
+        local lv = l[i] or 0
+        if rv > lv then return true end
+        if rv < lv then return false end
+    end
+    return false
+end
+
+local function getFileSize(path)
+    local f = io.open(path, 'rb')
+    if not f then return 0 end
+    local size = f:seek('end') or 0
+    f:close()
+    return size
+end
+
+local function installDownloadedScript(tempFile, targetPath)
+    local size = getFileSize(tempFile)
+    if size <= 100 then
+        pcall(os.remove, tempFile)
+        return false, 'скачан пустой файл'
+    end
+
+    pcall(os.remove, targetPath)
+    local renamed, renErr = os.rename(tempFile, targetPath)
+    if renamed then
+        return true, nil
+    end
+
+    -- Резервный способ при блокировке переименования: копируем байты напрямую
+    local src = io.open(tempFile, 'rb')
+    if not src then
+        pcall(os.remove, tempFile)
+        return false, tostring(renErr or 'не удалось открыть временный файл')
+    end
+    local content = src:read('*a')
+    src:close()
+
+    local dst = io.open(targetPath, 'wb')
+    if not dst then
+        pcall(os.remove, tempFile)
+        return false, tostring(renErr or 'ресурс занят')
+    end
+    dst:write(content or '')
+    dst:close()
+    pcall(os.remove, tempFile)
+
+    if getFileSize(targetPath) > 100 then
+        return true, nil
+    end
+
+    return false, tostring(renErr or 'ошибка записи файла')
+end
+
+local function downloadWithBusyRetry(url, destPath, onFinished)
+    local attempts = 0
+    local maxAttempts = 4
+
+    local function runAttempt()
+        attempts = attempts + 1
+        local callbackDone = false
+
+        local ok, callErr = pcall(downloadUrlToFile, url, destPath, function(_, status)
+            if status == 58 and not callbackDone then
+                callbackDone = true
+                if type(onFinished) == 'function' then
+                    onFinished(true, status)
+                end
+            end
+        end)
+
+        if ok then
+            -- На случай если статус завершения в сборке отличается от 58, ждём стабилизации файла
+            lua_thread.create(function()
+                local lastSize = -1
+                for _ = 1, 60 do
+                    wait(100)
+                    if callbackDone then return end
+                    local curSize = getFileSize(destPath)
+                    if curSize > 100 and curSize == lastSize then
+                        callbackDone = true
+                        if type(onFinished) == 'function' then
+                            onFinished(true, 'size_ready')
+                        end
+                        return
+                    end
+                    lastSize = curSize
+                end
+                if not callbackDone then
+                    callbackDone = true
+                    if type(onFinished) == 'function' then
+                        onFinished(false, 'таймаут скачивания')
+                    end
+                end
+            end)
+            return
+        end
+
+        local errText = tostring(callErr or '')
+        if attempts < maxAttempts and errText:lower():find('busy', 1, true) then
+            lua_thread.create(function()
+                wait(1200 * attempts)
+                runAttempt()
+            end)
+        else
+            if type(onFinished) == 'function' then
+                onFinished(false, errText)
+            end
+        end
+    end
+
+    runAttempt()
+end
+
+local function startUpdateWorker()
+    lua_thread.create(function()
+        while not pendingUpdate do
+            wait(100)
+        end
+
+        local info = pendingUpdate
+        pendingUpdate = nil
+
+        wait(1000)
+        ensureConfigDir()
+
+        local scriptObj = thisScript()
+        local currentPath = scriptObj and scriptObj.path
+        if not currentPath or currentPath == '' then
+            message('Ошибка обновления: не удалось определить путь скрипта.')
+            return
+        end
+
+        local stamp = tostring(os.time()) .. '_' .. tostring(math.floor((os.clock() % 1) * 1000))
+        local tempFile = getWorkingDirectory() .. '\\config\\trhunter\\tmp\\trmap_' .. stamp .. '.tmp'
+
+        message('Найдено обновление ' .. tostring(info.version) .. '. Скачиваю...')
+
+        downloadWithBusyRetry(info.url, tempFile, function(success, reason)
+            if not success then
+                pcall(os.remove, tempFile)
+                message('Ошибка скачивания обновления: ' .. tostring(reason))
+                return
+            end
+
+            local installed, installErr = installDownloadedScript(tempFile, currentPath)
+            if installed then
+                message('Обновлено до версии ' .. tostring(info.version) .. '. Перезагрузка...')
+                lua_thread.create(function()
+                    wait(500)
+                    if thisScript() and type(thisScript().reload) == 'function' then
+                        thisScript():reload()
+                    end
+                end)
+            else
+                message('Ошибка установки обновления: ' .. tostring(installErr))
+            end
+        end)
+    end)
+end
+
+local function checkAutoUpdate()
+    if updateCheckStarted then return end
+    updateCheckStarted = true
+
+    if type(downloadUrlToFile) ~= 'function' then
+        return
+    end
+
+    lua_thread.create(function()
+        wait(1500)
+        ensureConfigDir()
+
+        local stamp = tostring(os.time()) .. '_' .. tostring(math.floor((os.clock() % 1) * 1000))
+        local tempJson = getWorkingDirectory() .. '\\config\\trhunter\\tmp\\update_' .. stamp .. '.json'
+
+        local okJson = pcall(downloadUrlToFile, UPDATE_JSON_URL, tempJson, function(_, status)
+            if status == 58 then
+                local f = io.open(tempJson, 'r')
+                if not f then return end
+                local raw = f:read('*a')
+                f:close()
+                pcall(os.remove, tempJson)
+
+                if not raw or raw == '' then return end
+
+                local remoteVer = raw:match('"version"%s*:%s*"([^"]+)"')
+                local downloadUrl = raw:match('"url"%s*:%s*"([^"]+)"')
+                if not remoteVer or not downloadUrl or downloadUrl == '' then return end
+
+                if not isNewerVersion(remoteVer, CURRENT_VERSION) then
+                    return
+                end
+
+                pendingUpdate = {
+                    version = remoteVer,
+                    url = downloadUrl
+                }
+                startUpdateWorker()
+            end
+        end)
+
+        if not okJson then
+            pcall(os.remove, tempJson)
+        end
+    end)
+end
+
+-- =========================================
+-- ОСНОВНОЙ ЦИКЛ И СОБЫТИЯ
+-- =========================================
+
 function main()
     while not isSampAvailable() do
         wait(100)
     end
-	
-	local updateCheckStarted = false
-
-	local function parseVersionParts(ver)
-		local parts = {}
-		for num in tostring(ver or ''):gmatch('%d+') do
-			table.insert(parts, tonumber(num) or 0)
-		end
-		return parts
-	end
-
-	local function isNewerVersion(remoteVer, localVer)
-		local r = parseVersionParts(remoteVer)
-		local l = parseVersionParts(localVer)
-		local maxLen = math.max(#r, #l)
-		for i = 1, maxLen do
-			local rv = r[i] or 0
-			local lv = l[i] or 0
-			if rv > lv then return true end
-			if rv < lv then return false end
-		end
-		return false
-	end
-
-
-	local function checkAutoUpdate()
-		if updateCheckStarted then return end
-		updateCheckStarted = true
-
-		if type(downloadUrlToFile) ~= 'function' then
-			return
-		end
-
-		lua_thread.create(function()
-			wait(1500)
-			ensureConfigDir()
-
-			local stamp = tostring(os.time()) .. '_' .. tostring(math.floor((os.clock() % 1) * 1000))
-			local tempJson = getWorkingDirectory() .. '\\config\\trhunter\\update_' .. stamp .. '.json'
-
-			local okJson = pcall(downloadUrlToFile, UPDATE_JSON_URL, tempJson, function(_, status)
-				if status == 58 then
-					local f = io.open(tempJson, 'r')
-					if not f then return end
-					local raw = f:read('*a')
-					f:close()
-					pcall(os.remove, tempJson)
-
-					if not raw or raw == '' then return end
-
-					local remoteVer = raw:match('"version"%s*:%s*"([^"]+)"')
-					local downloadUrl = raw:match('"url"%s*:%s*"([^"]+)"')
-					if not remoteVer or not downloadUrl or downloadUrl == '' then return end
-
-					if not isNewerVersion(remoteVer, CURRENT_VERSION) then
-						return
-					end
-
-					message('Найдено обновление ' .. remoteVer .. '. Скачиваю...')
-
-					local scriptObj = thisScript()
-					local currentPath = scriptObj and scriptObj.path
-					if not currentPath or currentPath == '' then return end
-
-					local tempFile = currentPath .. '.' .. stamp .. '.new'
-
-					local okDl = pcall(downloadUrlToFile, downloadUrl, tempFile, function(_, dlStatus)
-						if dlStatus == 58 then
-							local check = io.open(tempFile, 'rb')
-							local size = 0
-							if check then
-								size = check:seek('end')
-								check:close()
-							end
-
-							if size > 100 then
-								pcall(os.remove, currentPath)
-								local renamed = pcall(os.rename, tempFile, currentPath)
-								if renamed then
-									message('Обновлено до версии ' .. remoteVer .. '. Перезагрузка...')
-									lua_thread.create(function()
-										wait(500)
-										if thisScript() and type(thisScript().reload) == 'function' then
-											thisScript():reload()
-										end
-									end)
-								else
-									pcall(os.remove, tempFile)
-									message('Ошибка замены файла обновления: ресурс занят.')
-								end
-							else
-								pcall(os.remove, tempFile)
-								message('Ошибка обновления: скачан пустой файл.')
-							end
-						end
-					end)
-
-					if not okDl then
-						pcall(os.remove, tempFile)
-					end
-				end
-			end)
-
-			if not okJson then
-				pcall(os.remove, tempJson)
-			end
-		end)
-	end
 
     loadPoints()
     loadConfig()
@@ -2189,15 +2297,15 @@ function main()
 
     registerActivationCommand(RS.activationCommand)
 
-	message('Скрипт загружен. Версия ' .. tostring(CURRENT_VERSION))
-	message('Загружено точек: ' .. #RS.points)
+    message('Скрипт загружен. Версия ' .. tostring(CURRENT_VERSION))
+    message('Загружено точек: ' .. #RS.points)
 
-	if zoneLoaded then
-		message('Координаты последней зоны загружены.')
-	end
+    if zoneLoaded then
+        message('Координаты последней зоны загружены.')
+    end
 
-	message('Открыть меню: /' .. tostring(RS.activationCommand or 'trmap'))
-	checkAutoUpdate()
+    message('Открыть меню: /' .. tostring(RS.activationCommand or 'trmap'))
+    checkAutoUpdate()
 
     local flipStartTime = nil
     local flipped = false
@@ -2426,8 +2534,6 @@ end
 function sampev.onDisplayGameText(style, time, text)
     if type(text) ~= 'string' then return end
     if text:find('~b~ЊO€ѓPA‹‡•EM!~n~~b~‹‘ HAЋ‡… €OHY K‡AѓA!', 1, true) then
-        -- Сообщаем о найденной зоне, но не создаём точки/пикапы в радиусе 30 метров.
-        -- Точки и пикапы обрабатываются только функцией checkPointsInZone().
         message('Зона найдена!')
     end
 end
