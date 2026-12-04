@@ -1,7 +1,7 @@
 script_author('lovandog')
-script_name('Карта Кладов')
+script_name('РљР°СЂС‚Р° РљР»Р°РґРѕРІ')
 
-local CURRENT_VERSION = '0.1'
+local CURRENT_VERSION = '0.2'
 local UPDATE_JSON_URL = 'https://raw.githubusercontent.com/firstlyday/trhunter/refs/heads/main/update.json'
 
 local sampev = require 'lib.samp.events'
@@ -14,7 +14,7 @@ local u8 = encoding.UTF8
 local new = imgui.new
 
 -- =========================================
--- НАСТРОЙКИ И СОСТОЯНИЕ
+-- РќРђРЎРўР РћР™РљР Р РЎРћРЎРўРћРЇРќРР•
 -- =========================================
 
 local ZONE_EXPIRE_DAYS = 30
@@ -28,14 +28,14 @@ local RS = {
     isRunning = false,
 
     pickupModes = {
-        'Без создания пикапов',
-        'Создавать все пикапы в зоне',
-        'Создавать пикапы при вхождении в зону поиска'
+        'Р‘РµР· СЃРѕР·РґР°РЅРёСЏ РїРёРєР°РїРѕРІ',
+        'РЎРѕР·РґР°РІР°С‚СЊ РІСЃРµ РїРёРєР°РїС‹ РІ Р·РѕРЅРµ',
+        'РЎРѕР·РґР°РІР°С‚СЊ РїРёРєР°РїС‹ РїСЂРё РІС…РѕР¶РґРµРЅРёРё РІ Р·РѕРЅСѓ РїРѕРёСЃРєР°'
     },
 
     pickupMode = new.int(2),
 
-    prefix = '{6398c9}[TR-HUNTER]{FFFFFF} – ',
+    prefix = '{6398c9}[TR-HUNTER]{FFFFFF} вЂ“ ',
     pickupModel = 19197,
     pickupType = 2,
     mapIconSprite = 56,
@@ -74,7 +74,7 @@ local RS = {
         activeTab = new.int(0),
         settingsSection = new.int(0),
         selectedStatsDay = nil,
-        dropSortMode = new.int(0), -- 0: больше всего выпало, 1: меньше всего выпало
+        dropSortMode = new.int(0), -- 0: Р±РѕР»СЊС€Рµ РІСЃРµРіРѕ РІС‹РїР°Р»Рѕ, 1: РјРµРЅСЊС€Рµ РІСЃРµРіРѕ РІС‹РїР°Р»Рѕ
         clearDayClickedAt = 0,
         clearAllClickedAt = 0,
         territorySubTab = new.int(0)
@@ -98,8 +98,8 @@ local RS = {
         lastSignature = '',
         lastDropTime = 0,
         sortModes = {
-            'больше всего выпало',
-            'меньше всего выпало'
+            'Р±РѕР»СЊС€Рµ РІСЃРµРіРѕ РІС‹РїР°Р»Рѕ',
+            'РјРµРЅСЊС€Рµ РІСЃРµРіРѕ РІС‹РїР°Р»Рѕ'
         }
     },
 
@@ -130,7 +130,7 @@ local activeExtraTarget = nil
 local lastServerCp = nil
 
 -- =========================================
--- КОДИРОВКИ И ВСПОМОГАТЕЛЬНЫЕ ФУНКЦИИ
+-- РљРћР”РР РћР’РљР Р Р’РЎРџРћРњРћР“РђРўР•Р›Р¬РќР«Р• Р¤РЈРќРљР¦РР
 -- =========================================
 
 local function trim(text)
@@ -229,7 +229,7 @@ local function startTreasureDropWindow()
 end
 
 -- =========================================
--- ПАЛИТРА ИНТЕРФЕЙСА
+-- РџРђР›РРўР Рђ РРќРўР•Р Р¤Р•Р™РЎРђ
 -- =========================================
 
 local themeColorDefaults = {
@@ -308,7 +308,7 @@ local function GetThemeTextColor(role)
 end
 
 -- =========================================
--- СООБЩЕНИЯ И ФАЙЛОВЫЕ ПОМОЩНИКИ
+-- РЎРћРћР‘Р©Р•РќРРЇ Р Р¤РђР™Р›РћР’Р«Р• РџРћРњРћР©РќРРљР
 -- =========================================
 
 local function message(text)
@@ -349,7 +349,7 @@ local function loadDrops()
     local ok, decoded = pcall(decodeJson, content)
 
     if not ok or type(decoded) ~= 'table' then
-        sampAddChatMessage('{FF4444}[DropLog] Ошибка чтения JSON!', -1)
+        sampAddChatMessage('{FF4444}[DropLog] РћС€РёР±РєР° С‡С‚РµРЅРёСЏ JSON!', -1)
         return
     end
 
@@ -407,13 +407,13 @@ local function saveDrop(drop)
 
     local ok, encoded = pcall(encodeJson, drops)
     if not ok or not encoded then
-        sampAddChatMessage('{FF4444}[DropLog] Ошибка кодирования JSON!', -1)
+        sampAddChatMessage('{FF4444}[DropLog] РћС€РёР±РєР° РєРѕРґРёСЂРѕРІР°РЅРёСЏ JSON!', -1)
         return
     end
 
     f = io.open(RS.dropLogFile, 'w')
     if not f then
-        sampAddChatMessage('{FF4444}[DropLog] Ошибка записи файла!', -1)
+        sampAddChatMessage('{FF4444}[DropLog] РћС€РёР±РєР° Р·Р°РїРёСЃРё С„Р°Р№Р»Р°!', -1)
         return
     end
 
@@ -706,14 +706,14 @@ local function getDropStatsPeriods()
 end
 
 -- =========================================
--- СОХРАНЕНИЕ И ЗАГРУЗКА ТОЧЕК И КОНФИГА
+-- РЎРћРҐР РђРќР•РќРР• Р Р—РђР“Р РЈР—РљРђ РўРћР§Р•Рљ Р РљРћРќР¤РР“Рђ
 -- =========================================
 
 function savePoints()
     ensureConfigDir()
     local file = io.open(RS.pointsFile, 'w')
     if not file then
-        message('Ошибка сохранения точек!')
+        message('РћС€РёР±РєР° СЃРѕС…СЂР°РЅРµРЅРёСЏ С‚РѕС‡РµРє!')
         return false
     end
 
@@ -774,7 +774,7 @@ function saveConfig()
     ensureConfigDir()
     local file = io.open(RS.configFile, 'w')
     if not file then
-        message('Ошибка сохранения config.json!')
+        message('РћС€РёР±РєР° СЃРѕС…СЂР°РЅРµРЅРёСЏ config.json!')
         return false
     end
 
@@ -936,7 +936,7 @@ function loadConfig()
         RS.zone.left, RS.zone.up, RS.zone.right, RS.zone.down = nil, nil, nil, nil
         RS.zoneSavedAt = nil
         RS.mainZoneActive = false
-        message('Координаты старой зоны сброшены: скрипт не запускался более ' .. expireDays .. ' дней.')
+        message('РљРѕРѕСЂРґРёРЅР°С‚С‹ СЃС‚Р°СЂРѕР№ Р·РѕРЅС‹ СЃР±СЂРѕС€РµРЅС‹: СЃРєСЂРёРїС‚ РЅРµ Р·Р°РїСѓСЃРєР°Р»СЃСЏ Р±РѕР»РµРµ ' .. expireDays .. ' РґРЅРµР№.')
     end
 
     RS.extraCheckpoints = {}
@@ -976,7 +976,7 @@ local function rewriteDropLogFile()
     ensureConfigDir()
     local f = io.open(RS.dropLogFile, 'w')
     if not f then
-        sampAddChatMessage('{FF4444}[DropLog] Ошибка перезаписи файла!', -1)
+        sampAddChatMessage('{FF4444}[DropLog] РћС€РёР±РєР° РїРµСЂРµР·Р°РїРёСЃРё С„Р°Р№Р»Р°!', -1)
         return false
     end
 
@@ -1011,7 +1011,7 @@ local function clearDropByDay(day)
 
     drops = remaining
     rewriteDropLogFile()
-    message('Дроп за ' .. getStatsDateLabel(day) .. ' очищен (удалено шт.: ' .. removedCount .. ').')
+    message('Р”СЂРѕРї Р·Р° ' .. getStatsDateLabel(day) .. ' РѕС‡РёС‰РµРЅ (СѓРґР°Р»РµРЅРѕ С€С‚.: ' .. removedCount .. ').')
 end
 
 local function clearAllStats()
@@ -1023,11 +1023,11 @@ local function clearAllStats()
 
     rewriteDropLogFile()
     saveConfig()
-    message('Статистика кладов и выпавших предметов за всё время очищена.')
+    message('РЎС‚Р°С‚РёСЃС‚РёРєР° РєР»Р°РґРѕРІ Рё РІС‹РїР°РІС€РёС… РїСЂРµРґРјРµС‚РѕРІ Р·Р° РІСЃС‘ РІСЂРµРјСЏ РѕС‡РёС‰РµРЅР°.')
 end
 
 -- =========================================
--- ТОЧКИ, ПИКАПЫ, ИКОНКИ РАДАРА И ТЕРРИТОРИЯ
+-- РўРћР§РљР, РџРРљРђРџР«, РРљРћРќРљР Р РђР”РђР Рђ Р РўР•Р Р РРўРћР РРЇ
 -- =========================================
 
 function isPointAlreadySaved(x, y, z)
@@ -1181,7 +1181,7 @@ function checkPointsInZone()
     end
 
     updateRadarBlipsByRadius()
-    message('Найдено точек: {3cb043}' .. found .. '{FFFFFF}. Создано пикапов: {3cb043}' .. #RS.mainPickups)
+    message('РќР°Р№РґРµРЅРѕ С‚РѕС‡РµРє: {3cb043}' .. found .. '{FFFFFF}. РЎРѕР·РґР°РЅРѕ РїРёРєР°РїРѕРІ: {3cb043}' .. #RS.mainPickups)
 end
 
 function savePointIfNew()
@@ -1195,7 +1195,7 @@ function savePointIfNew()
     table.insert(RS.points, {x = x, y = y, z = z})
     savePoints()
 
-    message('{3cb043}Новая точка сохранена! Всего: ' .. #RS.points)
+    message('{3cb043}РќРѕРІР°СЏ С‚РѕС‡РєР° СЃРѕС…СЂР°РЅРµРЅР°! Р’СЃРµРіРѕ: ' .. #RS.points)
 
     if RS.mainZoneActive then
         checkPointsInZone()
@@ -1223,7 +1223,7 @@ local function deletePointByIndex(index)
     if RS.mainZoneActive then
         checkPointsInZone()
     end
-    message('Точка №' .. index .. ' удалена!')
+    message('РўРѕС‡РєР° в„–' .. index .. ' СѓРґР°Р»РµРЅР°!')
 end
 
 function addGangZone(id, l, u, r, d, color)
@@ -1246,7 +1246,7 @@ function removeGangZone(id)
 end
 
 -- =========================================
--- РУЧНОЕ ОБНОВЛЕНИЕ
+-- Р РЈР§РќРћР• РћР‘РќРћР’Р›Р•РќРР•
 -- =========================================
 
 local updateState = {
@@ -1256,7 +1256,7 @@ local updateState = {
     available = false,
     remoteVersion = nil,
     downloadUrl = nil,
-    statusText = 'Не проверялось'
+    statusText = 'РќРµ РїСЂРѕРІРµСЂСЏР»РѕСЃСЊ'
 }
 
 local function parseVersionParts(ver)
@@ -1292,7 +1292,7 @@ local function installDownloadedScript(tempFile, targetPath)
     local size = getFileSize(tempFile)
     if size <= 100 then
         pcall(os.remove, tempFile)
-        return false, 'скачан пустой файл'
+        return false, 'СЃРєР°С‡Р°РЅ РїСѓСЃС‚РѕР№ С„Р°Р№Р»'
     end
 
     pcall(os.remove, targetPath)
@@ -1304,7 +1304,7 @@ local function installDownloadedScript(tempFile, targetPath)
     local src = io.open(tempFile, 'rb')
     if not src then
         pcall(os.remove, tempFile)
-        return false, tostring(renErr or 'не удалось открыть временный файл')
+        return false, tostring(renErr or 'РЅРµ СѓРґР°Р»РѕСЃСЊ РѕС‚РєСЂС‹С‚СЊ РІСЂРµРјРµРЅРЅС‹Р№ С„Р°Р№Р»')
     end
     local content = src:read('*a')
     src:close()
@@ -1312,7 +1312,7 @@ local function installDownloadedScript(tempFile, targetPath)
     local dst = io.open(targetPath, 'wb')
     if not dst then
         pcall(os.remove, tempFile)
-        return false, tostring(renErr or 'ресурс занят')
+        return false, tostring(renErr or 'СЂРµСЃСѓСЂСЃ Р·Р°РЅСЏС‚')
     end
     dst:write(content or '')
     dst:close()
@@ -1322,7 +1322,7 @@ local function installDownloadedScript(tempFile, targetPath)
         return true, nil
     end
 
-    return false, tostring(renErr or 'ошибка записи файла')
+    return false, tostring(renErr or 'РѕС€РёР±РєР° Р·Р°РїРёСЃРё С„Р°Р№Р»Р°')
 end
 
 local function downloadWithBusyRetry(url, destPath, onFinished)
@@ -1378,7 +1378,7 @@ local function downloadWithBusyRetry(url, destPath, onFinished)
                 if finalSize > 100 then
                     done(true, 'final_size')
                 else
-                    done(false, 'таймаут скачивания (размер ' .. tostring(finalSize) .. ' Б)')
+                    done(false, 'С‚Р°Р№РјР°СѓС‚ СЃРєР°С‡РёРІР°РЅРёСЏ (СЂР°Р·РјРµСЂ ' .. tostring(finalSize) .. ' Р‘)')
                 end
             end)
             return
@@ -1401,21 +1401,21 @@ end
 local function checkUpdateAvailability(notifyUser)
     if updateState.checking then
         if notifyUser then
-            message('Проверка обновления уже выполняется...')
+            message('РџСЂРѕРІРµСЂРєР° РѕР±РЅРѕРІР»РµРЅРёСЏ СѓР¶Рµ РІС‹РїРѕР»РЅСЏРµС‚СЃСЏ...')
         end
         return
     end
 
     if type(downloadUrlToFile) ~= 'function' then
-        updateState.statusText = 'downloadUrlToFile недоступна'
+        updateState.statusText = 'downloadUrlToFile РЅРµРґРѕСЃС‚СѓРїРЅР°'
         if notifyUser then
-            message('Функция загрузки недоступна.')
+            message('Р¤СѓРЅРєС†РёСЏ Р·Р°РіСЂСѓР·РєРё РЅРµРґРѕСЃС‚СѓРїРЅР°.')
         end
         return
     end
 
     updateState.checking = true
-    updateState.statusText = 'Проверяю обновление...'
+    updateState.statusText = 'РџСЂРѕРІРµСЂСЏСЋ РѕР±РЅРѕРІР»РµРЅРёРµ...'
 
     lua_thread.create(function()
         ensureConfigDir()
@@ -1428,7 +1428,7 @@ local function checkUpdateAvailability(notifyUser)
                 local f = io.open(tempJson, 'r')
                 if not f then
                     updateState.checking = false
-                    updateState.statusText = 'Ошибка чтения манифеста'
+                    updateState.statusText = 'РћС€РёР±РєР° С‡С‚РµРЅРёСЏ РјР°РЅРёС„РµСЃС‚Р°'
                     return
                 end
                 local raw = f:read('*a')
@@ -1443,9 +1443,9 @@ local function checkUpdateAvailability(notifyUser)
 
                 if not remoteVer or not downloadUrl or downloadUrl == '' then
                     updateState.available = false
-                    updateState.statusText = 'Некорректный update.json'
+                    updateState.statusText = 'РќРµРєРѕСЂСЂРµРєС‚РЅС‹Р№ update.json'
                     if notifyUser then
-                        message('Не удалось прочитать данные из update.json.')
+                        message('РќРµ СѓРґР°Р»РѕСЃСЊ РїСЂРѕС‡РёС‚Р°С‚СЊ РґР°РЅРЅС‹Рµ РёР· update.json.')
                     end
                     return
                 end
@@ -1455,15 +1455,15 @@ local function checkUpdateAvailability(notifyUser)
 
                 if isNewerVersion(remoteVer, CURRENT_VERSION) then
                     updateState.available = true
-                    updateState.statusText = 'Доступна версия ' .. remoteVer
+                    updateState.statusText = 'Р”РѕСЃС‚СѓРїРЅР° РІРµСЂСЃРёСЏ ' .. remoteVer
                     if notifyUser then
-                        message('Доступно обновление ' .. remoteVer .. '. Скачайте его в меню или командой /updateklad.')
+                        message('Р”РѕСЃС‚СѓРїРЅРѕ РѕР±РЅРѕРІР»РµРЅРёРµ ' .. remoteVer .. '. РЎРєР°С‡Р°Р№С‚Рµ РµРіРѕ РІ РјРµРЅСЋ РёР»Рё РєРѕРјР°РЅРґРѕР№ /updateklad.')
                     end
                 else
                     updateState.available = false
-                    updateState.statusText = 'Установлена актуальная версия (' .. CURRENT_VERSION .. ')'
+                    updateState.statusText = 'РЈСЃС‚Р°РЅРѕРІР»РµРЅР° Р°РєС‚СѓР°Р»СЊРЅР°СЏ РІРµСЂСЃРёСЏ (' .. CURRENT_VERSION .. ')'
                     if notifyUser then
-                        message('У вас установлена актуальная версия ' .. CURRENT_VERSION .. '.')
+                        message('РЈ РІР°СЃ СѓСЃС‚Р°РЅРѕРІР»РµРЅР° Р°РєС‚СѓР°Р»СЊРЅР°СЏ РІРµСЂСЃРёСЏ ' .. CURRENT_VERSION .. '.')
                     end
                 end
             end
@@ -1472,9 +1472,9 @@ local function checkUpdateAvailability(notifyUser)
         if not okJson then
             pcall(os.remove, tempJson)
             updateState.checking = false
-            updateState.statusText = 'Ошибка запроса: ' .. tostring(callErr)
+            updateState.statusText = 'РћС€РёР±РєР° Р·Р°РїСЂРѕСЃР°: ' .. tostring(callErr)
             if notifyUser then
-                message('Ошибка проверки обновления: ' .. tostring(callErr))
+                message('РћС€РёР±РєР° РїСЂРѕРІРµСЂРєРё РѕР±РЅРѕРІР»РµРЅРёСЏ: ' .. tostring(callErr))
             end
         end
     end)
@@ -1482,25 +1482,25 @@ end
 
 local function downloadAndInstallUpdateManual()
     if updateState.downloading then
-        message('Обновление уже скачивается...')
+        message('РћР±РЅРѕРІР»РµРЅРёРµ СѓР¶Рµ СЃРєР°С‡РёРІР°РµС‚СЃСЏ...')
         return
     end
 
     if not updateState.available or not updateState.downloadUrl or updateState.downloadUrl == '' then
-        message('Новое обновление не найдено. Сначала выполните проверку.')
+        message('РќРѕРІРѕРµ РѕР±РЅРѕРІР»РµРЅРёРµ РЅРµ РЅР°Р№РґРµРЅРѕ. РЎРЅР°С‡Р°Р»Р° РІС‹РїРѕР»РЅРёС‚Рµ РїСЂРѕРІРµСЂРєСѓ.')
         return
     end
 
     local scriptObj = thisScript()
     local currentPath = scriptObj and scriptObj.path
     if not currentPath or currentPath == '' then
-        message('Ошибка обновления: не удалось определить путь скрипта.')
+        message('РћС€РёР±РєР° РѕР±РЅРѕРІР»РµРЅРёСЏ: РЅРµ СѓРґР°Р»РѕСЃСЊ РѕРїСЂРµРґРµР»РёС‚СЊ РїСѓС‚СЊ СЃРєСЂРёРїС‚Р°.')
         return
     end
 
     updateState.downloading = true
-    updateState.statusText = 'Скачиваю версию ' .. tostring(updateState.remoteVersion) .. '...'
-    message('Скачиваю обновление ' .. tostring(updateState.remoteVersion) .. '...')
+    updateState.statusText = 'РЎРєР°С‡РёРІР°СЋ РІРµСЂСЃРёСЋ ' .. tostring(updateState.remoteVersion) .. '...'
+    message('РЎРєР°С‡РёРІР°СЋ РѕР±РЅРѕРІР»РµРЅРёРµ ' .. tostring(updateState.remoteVersion) .. '...')
 
     lua_thread.create(function()
         ensureConfigDir()
@@ -1512,16 +1512,16 @@ local function downloadAndInstallUpdateManual()
 
             if not success then
                 pcall(os.remove, tempFile)
-                updateState.statusText = 'Ошибка: ' .. tostring(reason)
-                message('Ошибка скачивания обновления: ' .. tostring(reason))
+                updateState.statusText = 'РћС€РёР±РєР°: ' .. tostring(reason)
+                message('РћС€РёР±РєР° СЃРєР°С‡РёРІР°РЅРёСЏ РѕР±РЅРѕРІР»РµРЅРёСЏ: ' .. tostring(reason))
                 return
             end
 
             local installed, installErr = installDownloadedScript(tempFile, currentPath)
             if installed then
                 updateState.available = false
-                updateState.statusText = 'Обновлено до ' .. tostring(updateState.remoteVersion)
-                message('Обновлено до версии ' .. tostring(updateState.remoteVersion) .. '. Перезагрузка...')
+                updateState.statusText = 'РћР±РЅРѕРІР»РµРЅРѕ РґРѕ ' .. tostring(updateState.remoteVersion)
+                message('РћР±РЅРѕРІР»РµРЅРѕ РґРѕ РІРµСЂСЃРёРё ' .. tostring(updateState.remoteVersion) .. '. РџРµСЂРµР·Р°РіСЂСѓР·РєР°...')
                 lua_thread.create(function()
                     wait(500)
                     if thisScript() and type(thisScript().reload) == 'function' then
@@ -1529,8 +1529,8 @@ local function downloadAndInstallUpdateManual()
                     end
                 end)
             else
-                updateState.statusText = 'Ошибка установки: ' .. tostring(installErr)
-                message('Ошибка установки обновления: ' .. tostring(installErr))
+                updateState.statusText = 'РћС€РёР±РєР° СѓСЃС‚Р°РЅРѕРІРєРё: ' .. tostring(installErr)
+                message('РћС€РёР±РєР° СѓСЃС‚Р°РЅРѕРІРєРё РѕР±РЅРѕРІР»РµРЅРёСЏ: ' .. tostring(installErr))
             end
         end)
     end)
@@ -1547,7 +1547,7 @@ local function registerActivationCommand(command)
             sec = EXTRA_CP_WINDOW_SEC
         end
         armExtraCheckpointWindow(sec)
-        message(string.format('Таймер ожидания чекпоинта запущен на %.1f сек.', sec))
+        message(string.format('РўР°Р№РјРµСЂ РѕР¶РёРґР°РЅРёСЏ С‡РµРєРїРѕРёРЅС‚Р° Р·Р°РїСѓС‰РµРЅ РЅР° %.1f СЃРµРє.', sec))
     end)
 
     sampRegisterChatCommand('checkupdate', function()
@@ -1571,18 +1571,18 @@ local function applyActivationCommand()
     command = command and command:lower() or ''
 
     if command == '' or #command > 24 or not command:match('^[%w_]+$') then
-        message('Некорректная команда. Используй только латинские буквы, цифры и _.')
+        message('РќРµРєРѕСЂСЂРµРєС‚РЅР°СЏ РєРѕРјР°РЅРґР°. РСЃРїРѕР»СЊР·СѓР№ С‚РѕР»СЊРєРѕ Р»Р°С‚РёРЅСЃРєРёРµ Р±СѓРєРІС‹, С†РёС„СЂС‹ Рё _.')
         ffi.copy(activationCommandBuffer, RS.activationCommand)
         return
     end
 
     if command == RS.activationCommand then
-        message('Эта команда уже установлена.')
+        message('Р­С‚Р° РєРѕРјР°РЅРґР° СѓР¶Рµ СѓСЃС‚Р°РЅРѕРІР»РµРЅР°.')
         return
     end
 
     if RS.registeredCommand and type(sampUnregisterChatCommand) ~= 'function' then
-        message('Не удалось изменить команду: sampUnregisterChatCommand недоступна.')
+        message('РќРµ СѓРґР°Р»РѕСЃСЊ РёР·РјРµРЅРёС‚СЊ РєРѕРјР°РЅРґСѓ: sampUnregisterChatCommand РЅРµРґРѕСЃС‚СѓРїРЅР°.')
         ffi.copy(activationCommandBuffer, RS.activationCommand)
         return
     end
@@ -1590,10 +1590,10 @@ local function applyActivationCommand()
     registerActivationCommand(command)
     RS.activationCommand = command
     saveConfig()
-    message('Команда активации изменена: /' .. command)
+    message('РљРѕРјР°РЅРґР° Р°РєС‚РёРІР°С†РёРё РёР·РјРµРЅРµРЅР°: /' .. command)
 end
 
--- Сохранение и удаление точек ДОП кладов
+-- РЎРѕС…СЂР°РЅРµРЅРёРµ Рё СѓРґР°Р»РµРЅРёРµ С‚РѕС‡РµРє Р”РћРџ РєР»Р°РґРѕРІ
 local activeExtraBlip = nil
 local extraTargetBlips = {}
 
@@ -1657,7 +1657,7 @@ local function setExtraTarget(x, y, z)
     end
 
     activeExtraTarget = {x = x, y = y, z = z}
-    message(string.format('Красная метка установлена: %.1f, %.1f, %.1f', x, y, z))
+    message(string.format('РљСЂР°СЃРЅР°СЏ РјРµС‚РєР° СѓСЃС‚Р°РЅРѕРІР»РµРЅР°: %.1f, %.1f, %.1f', x, y, z))
 end
 
 local function removeExtraCheckpointAt(x, y, z, radius)
@@ -1685,7 +1685,7 @@ local function removeExtraCheckpointAt(x, y, z, radius)
             end
         end
         saveConfig()
-        message(string.format('Доп. клад собран и удалён из списка (осталось: %d)', #RS.extraCheckpoints))
+        message(string.format('Р”РѕРї. РєР»Р°Рґ СЃРѕР±СЂР°РЅ Рё СѓРґР°Р»С‘РЅ РёР· СЃРїРёСЃРєР° (РѕСЃС‚Р°Р»РѕСЃСЊ: %d)', #RS.extraCheckpoints))
     end
     return removed
 end
@@ -1709,7 +1709,7 @@ local function saveExtraCheckpointCoords(x, y, z)
     extraCpWindowUntil = 0
     lastServerCp = nil
     saveConfig()
-    message(string.format('Чекпоинт доп. клада сохранён (%d/%d): %.1f, %.1f, %.1f', #RS.extraCheckpoints, limit, x, y, z))
+    message(string.format('Р§РµРєРїРѕРёРЅС‚ РґРѕРї. РєР»Р°РґР° СЃРѕС…СЂР°РЅС‘РЅ (%d/%d): %.1f, %.1f, %.1f', #RS.extraCheckpoints, limit, x, y, z))
     return true
 end
 
@@ -1736,7 +1736,7 @@ function sampev.onSetRaceCheckpoint(cpType, position, nextPosition, size)
 end
 
 -- =========================================
--- ИНТЕРФЕЙС MIMGUI
+-- РРќРўР•Р Р¤Р•Р™РЎ MIMGUI
 -- =========================================
 
 imgui.OnFrame(function()
@@ -1768,7 +1768,7 @@ end, function()
 
     imgui.BeginChild('##profile_overview', imgui.ImVec2(0, 55), true)
 
-    if imgui.Button(u8'Профиль', imgui.ImVec2(-1, 31)) then
+    if imgui.Button(u8'РџСЂРѕС„РёР»СЊ', imgui.ImVec2(-1, 31)) then
         RS.ui.activeTab[0] = 0
     end
 
@@ -1776,21 +1776,21 @@ end, function()
 
     imgui.BeginChild('##navigation', imgui.ImVec2(116, 0), true)
 
-    if imgui.Button(u8'Территория', imgui.ImVec2(-1, 31)) then
+    if imgui.Button(u8'РўРµСЂСЂРёС‚РѕСЂРёСЏ', imgui.ImVec2(-1, 31)) then
         RS.ui.activeTab[0] = 1
     end
 
     if RS.extraCheckpoints and #RS.extraCheckpoints > 0 then
-        if imgui.Button(u8('Доп. клады (' .. #RS.extraCheckpoints .. ')'), imgui.ImVec2(-1, 31)) then
+        if imgui.Button(u8('Р”РѕРї. РєР»Р°РґС‹ (' .. #RS.extraCheckpoints .. ')'), imgui.ImVec2(-1, 31)) then
             RS.ui.activeTab[0] = 4
         end
     end
 
-    if imgui.Button(u8'Точки', imgui.ImVec2(-1, 31)) then
+    if imgui.Button(u8'РўРѕС‡РєРё', imgui.ImVec2(-1, 31)) then
         RS.ui.activeTab[0] = 2
     end
 
-    if imgui.Button(u8'Настройки', imgui.ImVec2(-1, 31)) then
+    if imgui.Button(u8'РќР°СЃС‚СЂРѕР№РєРё', imgui.ImVec2(-1, 31)) then
         RS.ui.activeTab[0] = 3
     end
 
@@ -1799,18 +1799,18 @@ end, function()
 
     imgui.BeginChild('##workspace', imgui.ImVec2(0, 0), true)
 
-    -- ТЕРРИТОРИЯ
+    -- РўР•Р Р РРўРћР РРЇ
     if RS.ui.activeTab[0] == 1 then
         local zoneValid = RS.zone.left ~= nil and RS.zone.up ~= nil
             and RS.zone.right ~= nil and RS.zone.down ~= nil
 
         local zoneStatus = zoneValid and RS.mainZoneActive
-            and 'ЗОНА АКТИВНА'
-            or (zoneValid and 'КООРДИНАТЫ СОХРАНЕНЫ' or 'ЗОНА НЕ НАЙДЕНА')
+            and 'Р—РћРќРђ РђРљРўРР’РќРђ'
+            or (zoneValid and 'РљРћРћР Р”РРќРђРўР« РЎРћРҐР РђРќР•РќР«' or 'Р—РћРќРђ РќР• РќРђР™Р”Р•РќРђ')
 
-        imgui.TextColored(GetThemeTextColor('accent'), u8'Управление территорией')
+        imgui.TextColored(GetThemeTextColor('accent'), u8'РЈРїСЂР°РІР»РµРЅРёРµ С‚РµСЂСЂРёС‚РѕСЂРёРµР№')
 
-        if imgui.Button(u8'Зона', imgui.ImVec2(120, 26)) then
+        if imgui.Button(u8'Р—РѕРЅР°', imgui.ImVec2(120, 26)) then
             RS.ui.territorySubTab[0] = 0
         end
         imgui.Separator()
@@ -1824,55 +1824,55 @@ end, function()
             )
 
             imgui.SameLine()
-            imgui.TextDisabled(u8('| Точек в базе: ' .. #RS.points))
-            imgui.Text(u8('Создано пикапов: ' .. #RS.mainPickups .. ' | иконок (ID 56): ' .. #RS.pointBlips))
+            imgui.TextDisabled(u8('| РўРѕС‡РµРє РІ Р±Р°Р·Рµ: ' .. #RS.points))
+            imgui.Text(u8('РЎРѕР·РґР°РЅРѕ РїРёРєР°РїРѕРІ: ' .. #RS.mainPickups .. ' | РёРєРѕРЅРѕРє (ID 56): ' .. #RS.pointBlips))
 
             imgui.EndChild()
 
             imgui.Spacing()
-            imgui.TextColored(GetThemeTextColor('accent'), u8'Быстрые действия')
+            imgui.TextColored(GetThemeTextColor('accent'), u8'Р‘С‹СЃС‚СЂС‹Рµ РґРµР№СЃС‚РІРёСЏ')
 
             local actionWidth = 184
 
-            if imgui.Button(u8'Обновить пикапы', imgui.ImVec2(actionWidth, 32)) then
+            if imgui.Button(u8'РћР±РЅРѕРІРёС‚СЊ РїРёРєР°РїС‹', imgui.ImVec2(actionWidth, 32)) then
                 if RS.mainZoneActive and zoneValid then
                     checkPointsInZone()
                 else
-                    message('Активная зона не найдена.')
+                    message('РђРєС‚РёРІРЅР°СЏ Р·РѕРЅР° РЅРµ РЅР°Р№РґРµРЅР°.')
                 end
             end
 
             imgui.SameLine()
 
-            if imgui.Button(u8'Сохранить позицию', imgui.ImVec2(actionWidth, 32)) then
+            if imgui.Button(u8'РЎРѕС…СЂР°РЅРёС‚СЊ РїРѕР·РёС†РёСЋ', imgui.ImVec2(actionWidth, 32)) then
                 savePointIfNew()
             end
 
-            if imgui.Button(u8'Скопировать координаты', imgui.ImVec2(actionWidth, 32)) then
+            if imgui.Button(u8'РЎРєРѕРїРёСЂРѕРІР°С‚СЊ РєРѕРѕСЂРґРёРЅР°С‚С‹', imgui.ImVec2(actionWidth, 32)) then
                 if zoneValid then
                     local coords = string.format(
                         'l: %.6f; u: %.6f; r: %.6f; d: %.6f',
                         RS.zone.left, RS.zone.up, RS.zone.right, RS.zone.down
                     )
                     setClipboardText(coords)
-                    message('Координаты скопированы!')
+                    message('РљРѕРѕСЂРґРёРЅР°С‚С‹ СЃРєРѕРїРёСЂРѕРІР°РЅС‹!')
                 else
-                    message('Нет сохранённых координат территории.')
+                    message('РќРµС‚ СЃРѕС…СЂР°РЅС‘РЅРЅС‹С… РєРѕРѕСЂРґРёРЅР°С‚ С‚РµСЂСЂРёС‚РѕСЂРёРё.')
                 end
             end
 
             imgui.SameLine()
 
-            if imgui.Button(u8'Восстановить территорию', imgui.ImVec2(actionWidth, 32)) then
+            if imgui.Button(u8'Р’РѕСЃСЃС‚Р°РЅРѕРІРёС‚СЊ С‚РµСЂСЂРёС‚РѕСЂРёСЋ', imgui.ImVec2(actionWidth, 32)) then
                 if zoneValid then
                     restoreZone()
                 else
-                    message('Нет координат для восстановления.')
+                    message('РќРµС‚ РєРѕРѕСЂРґРёРЅР°С‚ РґР»СЏ РІРѕСЃСЃС‚Р°РЅРѕРІР»РµРЅРёСЏ.')
                 end
             end
 
             if imgui.Button(
-                u8(RS.zonepaste and 'Убрать копию с карты' or 'Показать зону на карте'),
+                u8(RS.zonepaste and 'РЈР±СЂР°С‚СЊ РєРѕРїРёСЋ СЃ РєР°СЂС‚С‹' or 'РџРѕРєР°Р·Р°С‚СЊ Р·РѕРЅСѓ РЅР° РєР°СЂС‚Рµ'),
                 imgui.ImVec2(-1, 32)
             ) then
                 RS.zonepaste = not RS.zonepaste
@@ -1888,56 +1888,56 @@ end, function()
                             RS.zone.down,
                             RS.restoreColor
                         )
-                        message('Копия территории добавлена на карту!')
+                        message('РљРѕРїРёСЏ С‚РµСЂСЂРёС‚РѕСЂРёРё РґРѕР±Р°РІР»РµРЅР° РЅР° РєР°СЂС‚Сѓ!')
                     else
                         RS.zonepaste = false
-                        message('Нет координат основной территории!')
+                        message('РќРµС‚ РєРѕРѕСЂРґРёРЅР°С‚ РѕСЃРЅРѕРІРЅРѕР№ С‚РµСЂСЂРёС‚РѕСЂРёРё!')
                     end
                 else
                     removeGangZone(RS.restoreZoneId)
-                    message('Копия территории удалена с карты!')
+                    message('РљРѕРїРёСЏ С‚РµСЂСЂРёС‚РѕСЂРёРё СѓРґР°Р»РµРЅР° СЃ РєР°СЂС‚С‹!')
                 end
             end
         end
 
-    -- ТОЧКИ
+    -- РўРћР§РљР
     elseif RS.ui.activeTab[0] == 2 then
-        imgui.TextDisabled(u8'В настройках можно изменить статус автоматического сохранения точек.')
+        imgui.TextDisabled(u8'Р’ РЅР°СЃС‚СЂРѕР№РєР°С… РјРѕР¶РЅРѕ РёР·РјРµРЅРёС‚СЊ СЃС‚Р°С‚СѓСЃ Р°РІС‚РѕРјР°С‚РёС‡РµСЃРєРѕРіРѕ СЃРѕС…СЂР°РЅРµРЅРёСЏ С‚РѕС‡РµРє.')
 
-        if imgui.Button(u8'Сохранить мою позицию', imgui.ImVec2(-1, 30)) then
+        if imgui.Button(u8'РЎРѕС…СЂР°РЅРёС‚СЊ РјРѕСЋ РїРѕР·РёС†РёСЋ', imgui.ImVec2(-1, 30)) then
             savePointIfNew()
         end
 
-        if imgui.Button(u8'Удалить все точки', imgui.ImVec2(-1, 29)) then
+        if imgui.Button(u8'РЈРґР°Р»РёС‚СЊ РІСЃРµ С‚РѕС‡РєРё', imgui.ImVec2(-1, 29)) then
             RS.points = {}
             RS.radarPoints = {}
             savePoints()
             clearMainPickups()
             clearPointBlips()
-            message('Все точки удалены.')
+            message('Р’СЃРµ С‚РѕС‡РєРё СѓРґР°Р»РµРЅС‹.')
         end
 
-        imgui.TextDisabled(u8'Файл: moonloader/config/klad_points.txt')
+        imgui.TextDisabled(u8'Р¤Р°Р№Р»: moonloader/config/klad_points.txt')
         imgui.Separator()
 
         imgui.TextColored(
             GetThemeTextColor('accent'),
-            u8('База сохранённых точек (всего: ' .. #RS.points .. ')')
+            u8('Р‘Р°Р·Р° СЃРѕС…СЂР°РЅС‘РЅРЅС‹С… С‚РѕС‡РµРє (РІСЃРµРіРѕ: ' .. #RS.points .. ')')
         )
 
         if #RS.points == 0 then
-            imgui.TextDisabled(u8'Сохранённых точек пока нет.')
+            imgui.TextDisabled(u8'РЎРѕС…СЂР°РЅС‘РЅРЅС‹С… С‚РѕС‡РµРє РїРѕРєР° РЅРµС‚.')
         else
             for i, point in ipairs(RS.points) do
                 local distance = getDistanceToPoint(point)
 
-                imgui.TextColored(GetThemeTextColor('accent'), u8('Точка №' .. i))
+                imgui.TextColored(GetThemeTextColor('accent'), u8('РўРѕС‡РєР° в„–' .. i))
                 imgui.SameLine()
 
                 if distance then
-                    imgui.Text(u8(string.format('Расстояние: %.1f м', distance)))
+                    imgui.Text(u8(string.format('Р Р°СЃСЃС‚РѕСЏРЅРёРµ: %.1f Рј', distance)))
                 else
-                    imgui.TextDisabled(u8'Расстояние недоступно')
+                    imgui.TextDisabled(u8'Р Р°СЃСЃС‚РѕСЏРЅРёРµ РЅРµРґРѕСЃС‚СѓРїРЅРѕ')
                 end
 
                 imgui.TextDisabled(u8(string.format(
@@ -1947,7 +1947,7 @@ end, function()
 
                 imgui.SameLine()
 
-                if imgui.Button(u8('Удалить##territory_point_' .. i), imgui.ImVec2(85, 24)) then
+                if imgui.Button(u8('РЈРґР°Р»РёС‚СЊ##territory_point_' .. i), imgui.ImVec2(85, 24)) then
                     deletePointByIndex(i)
                     break
                 end
@@ -1956,15 +1956,15 @@ end, function()
             end
         end
 
-    -- НАСТРОЙКИ
+    -- РќРђРЎРўР РћР™РљР
     elseif RS.ui.activeTab[0] == 3 then
         imgui.Spacing()
 
-        if imgui.Button(u8'Основное', imgui.ImVec2(130, 30)) then
+        if imgui.Button(u8'РћСЃРЅРѕРІРЅРѕРµ', imgui.ImVec2(130, 30)) then
             RS.ui.settingsSection[0] = 0
         end
         imgui.SameLine()
-        if imgui.Button(u8'Автоматизация', imgui.ImVec2(150, 30)) then
+        if imgui.Button(u8'РђРІС‚РѕРјР°С‚РёР·Р°С†РёСЏ', imgui.ImVec2(150, 30)) then
             RS.ui.settingsSection[0] = 1
         end
 
@@ -1972,49 +1972,49 @@ end, function()
         imgui.Spacing()
 
         if RS.ui.settingsSection[0] == 0 then
-            imgui.TextColored(GetThemeTextColor('accent'), u8'ОСНОВНОЕ')
+            imgui.TextColored(GetThemeTextColor('accent'), u8'РћРЎРќРћР’РќРћР•')
             imgui.Spacing()
 
-            imgui.Text(u8'Команда активации скрипта')
+            imgui.Text(u8'РљРѕРјР°РЅРґР° Р°РєС‚РёРІР°С†РёРё СЃРєСЂРёРїС‚Р°')
             imgui.PushItemWidth(145)
             imgui.InputText('##activation_command', activationCommandBuffer, 32)
             imgui.PopItemWidth()
 
             imgui.SameLine()
-            if imgui.Button(u8'Применить', imgui.ImVec2(110, 25)) then
+            if imgui.Button(u8'РџСЂРёРјРµРЅРёС‚СЊ', imgui.ImVec2(110, 25)) then
                 applyActivationCommand()
             end
 
-            imgui.TextDisabled(u8('Текущая команда: /' .. RS.activationCommand))
+            imgui.TextDisabled(u8('РўРµРєСѓС‰Р°СЏ РєРѕРјР°РЅРґР°: /' .. RS.activationCommand))
 
             imgui.Separator()
-            imgui.TextColored(GetThemeTextColor('accent'), u8'Обновление скрипта')
-            imgui.TextDisabled(u8('Версия: ' .. tostring(CURRENT_VERSION) .. ' | ' .. tostring(updateState.statusText)))
+            imgui.TextColored(GetThemeTextColor('accent'), u8'РћР±РЅРѕРІР»РµРЅРёРµ СЃРєСЂРёРїС‚Р°')
+            imgui.TextDisabled(u8('Р’РµСЂСЃРёСЏ: ' .. tostring(CURRENT_VERSION) .. ' | ' .. tostring(updateState.statusText)))
 
-            if imgui.Button(u8('Проверить обновление'), imgui.ImVec2(175, 28)) then
+            if imgui.Button(u8('РџСЂРѕРІРµСЂРёС‚СЊ РѕР±РЅРѕРІР»РµРЅРёРµ'), imgui.ImVec2(175, 28)) then
                 checkUpdateAvailability(true)
             end
 
             if updateState.available and not updateState.downloading then
                 imgui.SameLine()
-                if imgui.Button(u8('Скачать ' .. tostring(updateState.remoteVersion)), imgui.ImVec2(175, 28)) then
+                if imgui.Button(u8('РЎРєР°С‡Р°С‚СЊ ' .. tostring(updateState.remoteVersion)), imgui.ImVec2(175, 28)) then
                     downloadAndInstallUpdateManual()
                 end
             end
 
             imgui.Separator()
-            imgui.TextColored(GetThemeTextColor('accent'), u8'Редактор цветов')
-            imgui.TextDisabled(u8'Меняй цвета интерфейса в реальном времени. Значения сохраняются в JSON.')
+            imgui.TextColored(GetThemeTextColor('accent'), u8'Р РµРґР°РєС‚РѕСЂ С†РІРµС‚РѕРІ')
+            imgui.TextDisabled(u8'РњРµРЅСЏР№ С†РІРµС‚Р° РёРЅС‚РµСЂС„РµР№СЃР° РІ СЂРµР°Р»СЊРЅРѕРј РІСЂРµРјРµРЅРё. Р—РЅР°С‡РµРЅРёСЏ СЃРѕС…СЂР°РЅСЏСЋС‚СЃСЏ РІ JSON.')
 
             local colorItems = {
-                {'Фон окна', 'window'},
-                {'Фон панелей', 'panel'},
-                {'Основной текст', 'text'},
-                {'Вторичный текст', 'muted'},
-                {'Акцент / выделение', 'accent'},
-                {'Кнопки', 'button'},
-                {'Кнопки при наведении', 'buttonHover'},
-                {'Поля ввода', 'field'}
+                {'Р¤РѕРЅ РѕРєРЅР°', 'window'},
+                {'Р¤РѕРЅ РїР°РЅРµР»РµР№', 'panel'},
+                {'РћСЃРЅРѕРІРЅРѕР№ С‚РµРєСЃС‚', 'text'},
+                {'Р’С‚РѕСЂРёС‡РЅС‹Р№ С‚РµРєСЃС‚', 'muted'},
+                {'РђРєС†РµРЅС‚ / РІС‹РґРµР»РµРЅРёРµ', 'accent'},
+                {'РљРЅРѕРїРєРё', 'button'},
+                {'РљРЅРѕРїРєРё РїСЂРё РЅР°РІРµРґРµРЅРёРё', 'buttonHover'},
+                {'РџРѕР»СЏ РІРІРѕРґР°', 'field'}
             }
 
             for _, item in ipairs(colorItems) do
@@ -2025,46 +2025,46 @@ end, function()
                 end
             end
 
-            if imgui.Button(u8'Сбросить цвета', imgui.ImVec2(145, 26)) then
+            if imgui.Button(u8'РЎР±СЂРѕСЃРёС‚СЊ С†РІРµС‚Р°', imgui.ImVec2(145, 26)) then
                 resetThemeColors()
                 applyCustomThemeColors()
                 saveConfig()
-                message('Палитра сброшена к стандартным цветам.')
+                message('РџР°Р»РёС‚СЂР° СЃР±СЂРѕС€РµРЅР° Рє СЃС‚Р°РЅРґР°СЂС‚РЅС‹Рј С†РІРµС‚Р°Рј.')
             end
         else
-            imgui.TextColored(GetThemeTextColor('accent'), u8'АВТОМАТИЗАЦИЯ')
+            imgui.TextColored(GetThemeTextColor('accent'), u8'РђР’РўРћРњРђРўРР—РђР¦РРЇ')
             imgui.Spacing()
 
-            if imgui.Checkbox(u8'Сохранять точку клада автоматически', RS.settings.autoSaveEnabled) then
+            if imgui.Checkbox(u8'РЎРѕС…СЂР°РЅСЏС‚СЊ С‚РѕС‡РєСѓ РєР»Р°РґР° Р°РІС‚РѕРјР°С‚РёС‡РµСЃРєРё', RS.settings.autoSaveEnabled) then
                 saveConfig()
             end
             if imgui.IsItemHovered() then
-                imgui.SetTooltip(u8'Автоматически сохранять точку найденного клада')
+                imgui.SetTooltip(u8'РђРІС‚РѕРјР°С‚РёС‡РµСЃРєРё СЃРѕС…СЂР°РЅСЏС‚СЊ С‚РѕС‡РєСѓ РЅР°Р№РґРµРЅРЅРѕРіРѕ РєР»Р°РґР°')
             end
 
-            if imgui.Checkbox(u8'Надевать маску при спавне', RS.settings.autoMask) then
+            if imgui.Checkbox(u8'РќР°РґРµРІР°С‚СЊ РјР°СЃРєСѓ РїСЂРё СЃРїР°РІРЅРµ', RS.settings.autoMask) then
                 saveConfig()
             end
             if imgui.IsItemHovered() then
-                imgui.SetTooltip(u8'Автоматически использовать маску при спавне игрока')
+                imgui.SetTooltip(u8'РђРІС‚РѕРјР°С‚РёС‡РµСЃРєРё РёСЃРїРѕР»СЊР·РѕРІР°С‚СЊ РјР°СЃРєСѓ РїСЂРё СЃРїР°РІРЅРµ РёРіСЂРѕРєР°')
             end
 
-            if imgui.Checkbox(u8'Автоматически использовать домкрат', RS.settings.autoFlip) then
+            if imgui.Checkbox(u8'РђРІС‚РѕРјР°С‚РёС‡РµСЃРєРё РёСЃРїРѕР»СЊР·РѕРІР°С‚СЊ РґРѕРјРєСЂР°С‚', RS.settings.autoFlip) then
                 saveConfig()
             end
             if imgui.IsItemHovered() then
-                imgui.SetTooltip(u8'Автоматически использовать домкрат при перевороте автомобиля')
+                imgui.SetTooltip(u8'РђРІС‚РѕРјР°С‚РёС‡РµСЃРєРё РёСЃРїРѕР»СЊР·РѕРІР°С‚СЊ РґРѕРјРєСЂР°С‚ РїСЂРё РїРµСЂРµРІРѕСЂРѕС‚Рµ Р°РІС‚РѕРјРѕР±РёР»СЏ')
             end
 
-            if imgui.Checkbox(u8'Восстанавливать зону при перезаходе', RS.settings.autoRestoreZone) then
+            if imgui.Checkbox(u8'Р’РѕСЃСЃС‚Р°РЅР°РІР»РёРІР°С‚СЊ Р·РѕРЅСѓ РїСЂРё РїРµСЂРµР·Р°С…РѕРґРµ', RS.settings.autoRestoreZone) then
                 saveConfig()
             end
             if imgui.IsItemHovered() then
-                imgui.SetTooltip(u8'Автоматически восстанавливать зону клада при перезаходе')
+                imgui.SetTooltip(u8'РђРІС‚РѕРјР°С‚РёС‡РµСЃРєРё РІРѕСЃСЃС‚Р°РЅР°РІР»РёРІР°С‚СЊ Р·РѕРЅСѓ РєР»Р°РґР° РїСЂРё РїРµСЂРµР·Р°С…РѕРґРµ')
             end
 
             imgui.Separator()
-            imgui.TextDisabled(u8'Настройки пикапов в зоне поиска')
+            imgui.TextDisabled(u8'РќР°СЃС‚СЂРѕР№РєРё РїРёРєР°РїРѕРІ РІ Р·РѕРЅРµ РїРѕРёСЃРєР°')
 
             if imgui.BeginCombo(u8'##RS.pickupMode', u8(RS.pickupModes[RS.pickupMode[0] + 1])) then
                 for i, mode in ipairs(RS.pickupModes) do
@@ -2081,7 +2081,7 @@ end, function()
             end
 
             imgui.Separator()
-            imgui.Text(u8'Радиус видимости иконок на радаре')
+            imgui.Text(u8'Р Р°РґРёСѓСЃ РІРёРґРёРјРѕСЃС‚Рё РёРєРѕРЅРѕРє РЅР° СЂР°РґР°СЂРµ')
             imgui.PushItemWidth(-1)
             if imgui.SliderFloat(
                 '##RS.settings.mapIconRadius',
@@ -2094,11 +2094,11 @@ end, function()
                 updateRadarBlipsByRadius()
             end
             imgui.PopItemWidth()
-            imgui.TextDisabled(u8'Иконки кладов отображаются только в пределах этого расстояния от игрока.')
+            imgui.TextDisabled(u8'РРєРѕРЅРєРё РєР»Р°РґРѕРІ РѕС‚РѕР±СЂР°Р¶Р°СЋС‚СЃСЏ С‚РѕР»СЊРєРѕ РІ РїСЂРµРґРµР»Р°С… СЌС‚РѕРіРѕ СЂР°СЃСЃС‚РѕСЏРЅРёСЏ РѕС‚ РёРіСЂРѕРєР°.')
 
             imgui.Separator()
-            imgui.Text(u8'Фильтрация дубликатов')
-            imgui.Text(u8'Минимальное расстояние между точками')
+            imgui.Text(u8'Р¤РёР»СЊС‚СЂР°С†РёСЏ РґСѓР±Р»РёРєР°С‚РѕРІ')
+            imgui.Text(u8'РњРёРЅРёРјР°Р»СЊРЅРѕРµ СЂР°СЃСЃС‚РѕСЏРЅРёРµ РјРµР¶РґСѓ С‚РѕС‡РєР°РјРё')
 
             imgui.PushItemWidth(-1)
             if imgui.SliderFloat(
@@ -2111,12 +2111,12 @@ end, function()
                 saveConfig()
             end
             imgui.PopItemWidth()
-            imgui.TextDisabled(u8'Если новая точка ближе этого расстояния — она не сохранится.')
+            imgui.TextDisabled(u8'Р•СЃР»Рё РЅРѕРІР°СЏ С‚РѕС‡РєР° Р±Р»РёР¶Рµ СЌС‚РѕРіРѕ СЂР°СЃСЃС‚РѕСЏРЅРёСЏ вЂ” РѕРЅР° РЅРµ СЃРѕС…СЂР°РЅРёС‚СЃСЏ.')
         end
 
-    -- СТАТИСТИКА И ДРОП
+    -- РЎРўРђРўРРЎРўРРљРђ Р Р”Р РћРџ
     elseif RS.ui.activeTab[0] == 0 then
-        imgui.TextColored(GetThemeTextColor('accent'), u8'Статистика найденных кладов')
+        imgui.TextColored(GetThemeTextColor('accent'), u8'РЎС‚Р°С‚РёСЃС‚РёРєР° РЅР°Р№РґРµРЅРЅС‹С… РєР»Р°РґРѕРІ')
         imgui.Spacing()
 
         if not selectedStatsDay then
@@ -2124,11 +2124,11 @@ end, function()
             RS.ui.selectedStatsDay = selectedStatsDay
         end
 
-        imgui.TextColored(GetThemeTextColor('accent'), u8'Период')
+        imgui.TextColored(GetThemeTextColor('accent'), u8'РџРµСЂРёРѕРґ')
 
         if RS.statsAllTime then
             imgui.PushItemWidth(-125)
-            imgui.TextDisabled(u8'за всё время')
+            imgui.TextDisabled(u8'Р·Р° РІСЃС‘ РІСЂРµРјСЏ')
             imgui.PopItemWidth()
         else
             imgui.PushItemWidth(-125)
@@ -2141,7 +2141,7 @@ end, function()
                     local label = getStatsDateLabel(day)
                     local count = countFoundOnDay(day)
 
-                    if imgui.Selectable(u8(label .. '  |  Кладов: ' .. count), selectedStatsDay == day) then
+                    if imgui.Selectable(u8(label .. '  |  РљР»Р°РґРѕРІ: ' .. count), selectedStatsDay == day) then
                         selectedStatsDay = day
                         RS.ui.selectedStatsDay = day
                     end
@@ -2155,7 +2155,7 @@ end, function()
         end
 
         imgui.SameLine()
-        local allTimeBtnLabel = RS.statsAllTime and u8'По дате##stats_all_time_toggle' or u8'За всё время##stats_all_time_toggle'
+        local allTimeBtnLabel = RS.statsAllTime and u8'РџРѕ РґР°С‚Рµ##stats_all_time_toggle' or u8'Р—Р° РІСЃС‘ РІСЂРµРјСЏ##stats_all_time_toggle'
         if imgui.Button(allTimeBtnLabel, imgui.ImVec2(118, 0)) then
             RS.statsAllTime = not RS.statsAllTime
         end
@@ -2165,15 +2165,15 @@ end, function()
         local stats = getTreasureStats()
         local dropPeriods = getDropStatsPeriods()
 
-        imgui.Text(u8('Кладов — час: ' .. stats.hour .. ' | сегодня: ' .. stats.today .. ' | неделя: ' .. stats.week .. ' | месяц: ' .. stats.month))
-        imgui.TextDisabled(u8('Предметов — час: ' .. dropPeriods.hour .. ' | сегодня: ' .. dropPeriods.today .. ' | неделя: ' .. dropPeriods.week .. ' | месяц: ' .. dropPeriods.month .. ' | всего: ' .. dropPeriods.all))
+        imgui.Text(u8('РљР»Р°РґРѕРІ вЂ” С‡Р°СЃ: ' .. stats.hour .. ' | СЃРµРіРѕРґРЅСЏ: ' .. stats.today .. ' | РЅРµРґРµР»СЏ: ' .. stats.week .. ' | РјРµСЃСЏС†: ' .. stats.month))
+        imgui.TextDisabled(u8('РџСЂРµРґРјРµС‚РѕРІ вЂ” С‡Р°СЃ: ' .. dropPeriods.hour .. ' | СЃРµРіРѕРґРЅСЏ: ' .. dropPeriods.today .. ' | РЅРµРґРµР»СЏ: ' .. dropPeriods.week .. ' | РјРµСЃСЏС†: ' .. dropPeriods.month .. ' | РІСЃРµРіРѕ: ' .. dropPeriods.all))
         imgui.Spacing()
 
-        imgui.TextColored(GetThemeTextColor('accent'), u8'Статистика дропа')
+        imgui.TextColored(GetThemeTextColor('accent'), u8'РЎС‚Р°С‚РёСЃС‚РёРєР° РґСЂРѕРїР°')
 
         imgui.BeginChild('##drop_overview', imgui.ImVec2(0, 350), true)
 
-        imgui.TextColored(GetThemeTextColor('accent'), u8'Сортировка предметов')
+        imgui.TextColored(GetThemeTextColor('accent'), u8'РЎРѕСЂС‚РёСЂРѕРІРєР° РїСЂРµРґРјРµС‚РѕРІ')
 
         imgui.PushItemWidth(-1)
         if imgui.BeginCombo('##drop_sort_mode', u8(RS.drop.sortModes[RS.ui.dropSortMode[0] + 1])) then
@@ -2194,7 +2194,7 @@ end, function()
 
         imgui.TextColored(
             GetThemeTextColor('accent'),
-            u8(RS.statsAllTime and 'Выпавшие предметы (за всё время)' or 'Выпавшие предметы (за дату)')
+            u8(RS.statsAllTime and 'Р’С‹РїР°РІС€РёРµ РїСЂРµРґРјРµС‚С‹ (Р·Р° РІСЃС‘ РІСЂРµРјСЏ)' or 'Р’С‹РїР°РІС€РёРµ РїСЂРµРґРјРµС‚С‹ (Р·Р° РґР°С‚Сѓ)')
         )
 
         local clearFooterHeight = 76
@@ -2203,7 +2203,7 @@ end, function()
         local items, total = getDropItemsForCurrentMode(selectedStatsDay)
 
         if total == 0 then
-            imgui.TextDisabled(u8(RS.statsAllTime and 'За всё время предметов нет' or 'За выбранную дату предметов нет'))
+            imgui.TextDisabled(u8(RS.statsAllTime and 'Р—Р° РІСЃС‘ РІСЂРµРјСЏ РїСЂРµРґРјРµС‚РѕРІ РЅРµС‚' or 'Р—Р° РІС‹Р±СЂР°РЅРЅСѓСЋ РґР°С‚Сѓ РїСЂРµРґРјРµС‚РѕРІ РЅРµС‚'))
         else
             local sortedList = {}
 
@@ -2223,11 +2223,11 @@ end, function()
                 end)
             end
 
-            imgui.Text(u8('Всего выпало: ' .. total .. ' шт. (видов: ' .. #sortedList .. ')'))
+            imgui.Text(u8('Р’СЃРµРіРѕ РІС‹РїР°Р»Рѕ: ' .. total .. ' С€С‚. (РІРёРґРѕРІ: ' .. #sortedList .. ')'))
             imgui.Spacing()
 
             for _, entry in ipairs(sortedList) do
-                imgui.BulletText(entry.name .. u8(' — ' .. entry.amount .. ' шт.'))
+                imgui.BulletText(entry.name .. u8(' вЂ” ' .. entry.amount .. ' С€С‚.'))
             end
         end
 
@@ -2247,10 +2247,10 @@ end, function()
                 end
             elseif state == 'waiting' then
                 style.Alpha = prevAlpha * 0.55
-                imgui.Button(u8(waitPrefix .. sec .. ' сек...##' .. idSuffix), imgui.ImVec2(btnWidth, 28))
+                imgui.Button(u8(waitPrefix .. sec .. ' СЃРµРє...##' .. idSuffix), imgui.ImVec2(btnWidth, 28))
                 style.Alpha = prevAlpha
             elseif state == 'ready' then
-                if imgui.Button(u8(readyPrefix .. ' (' .. sec .. ' с.)##' .. idSuffix), imgui.ImVec2(btnWidth, 28)) then
+                if imgui.Button(u8(readyPrefix .. ' (' .. sec .. ' СЃ.)##' .. idSuffix), imgui.ImVec2(btnWidth, 28)) then
                     setClickedAt(0)
                     onConfirm()
                 end
@@ -2265,9 +2265,9 @@ end, function()
                 RS.ui.clearDayClickedAt = clearDayClickedAt
                 RS.ui.clearAllClickedAt = clearAllClickedAt
             end,
-            'Очистить дроп по дате',
-            'Через ',
-            'Очистить за дату',
+            'РћС‡РёСЃС‚РёС‚СЊ РґСЂРѕРї РїРѕ РґР°С‚Рµ',
+            'Р§РµСЂРµР· ',
+            'РћС‡РёСЃС‚РёС‚СЊ Р·Р° РґР°С‚Сѓ',
             'clear_day',
             function() clearDropByDay(selectedStatsDay) end
         )
@@ -2282,28 +2282,28 @@ end, function()
                 RS.ui.clearAllClickedAt = clearAllClickedAt
                 RS.ui.clearDayClickedAt = clearDayClickedAt
             end,
-            'Очистить за всё время',
-            'Через ',
-            'Очистить всё',
+            'РћС‡РёСЃС‚РёС‚СЊ Р·Р° РІСЃС‘ РІСЂРµРјСЏ',
+            'Р§РµСЂРµР· ',
+            'РћС‡РёСЃС‚РёС‚СЊ РІСЃС‘',
             'clear_all',
             function() clearAllStats() end
         )
 
         imgui.EndChild()
 
-    -- ДОП. КЛАДЫ
+    -- Р”РћРџ. РљР›РђР”Р«
     elseif RS.ui.activeTab[0] == 4 then
-        imgui.TextColored(GetThemeTextColor('accent'), u8('Дополнительные клады (' .. #RS.extraCheckpoints .. '/' .. (RS.maxExtraCheckpoints or 11) .. ')'))
+        imgui.TextColored(GetThemeTextColor('accent'), u8('Р”РѕРїРѕР»РЅРёС‚РµР»СЊРЅС‹Рµ РєР»Р°РґС‹ (' .. #RS.extraCheckpoints .. '/' .. (RS.maxExtraCheckpoints or 11) .. ')'))
         imgui.Spacing()
 
         if isExtraCheckpointWindowActive() then
             local rem = math.max(0, extraCpWindowUntil - os.clock())
-            imgui.TextColored(GetThemeTextColor('success'), u8(string.format('Окно записи чекпоинта активно: %.1f сек.', rem)))
+            imgui.TextColored(GetThemeTextColor('success'), u8(string.format('РћРєРЅРѕ Р·Р°РїРёСЃРё С‡РµРєРїРѕРёРЅС‚Р° Р°РєС‚РёРІРЅРѕ: %.1f СЃРµРє.', rem)))
         else
-            imgui.TextDisabled(u8('Окно записи чекпоинта неактивно.'))
+            imgui.TextDisabled(u8('РћРєРЅРѕ Р·Р°РїРёСЃРё С‡РµРєРїРѕРёРЅС‚Р° РЅРµР°РєС‚РёРІРЅРѕ.'))
         end
 
-        if imgui.SmallButton(u8'Очистить список') then
+        if imgui.SmallButton(u8'РћС‡РёСЃС‚РёС‚СЊ СЃРїРёСЃРѕРє') then
             RS.extraCheckpoints = {}
             clearActiveExtraTarget()
             saveConfig()
@@ -2311,7 +2311,7 @@ end, function()
 
         if activeExtraTarget then
             imgui.SameLine()
-            if imgui.SmallButton(u8'Снять чекпоинт') then
+            if imgui.SmallButton(u8'РЎРЅСЏС‚СЊ С‡РµРєРїРѕРёРЅС‚') then
                 clearActiveExtraTarget()
             end
         end
@@ -2320,7 +2320,7 @@ end, function()
         imgui.Spacing()
 
         if #RS.extraCheckpoints == 0 then
-            imgui.TextDisabled(u8'Сохранённых чекпоинтов пока нет.')
+            imgui.TextDisabled(u8'РЎРѕС…СЂР°РЅС‘РЅРЅС‹С… С‡РµРєРїРѕРёРЅС‚РѕРІ РїРѕРєР° РЅРµС‚.')
         else
             local hasPed = doesCharExist(PLAYER_PED)
             local px, py, pz = 0, 0, 0
@@ -2346,16 +2346,16 @@ end, function()
             for displayIndex, entry in ipairs(sortedCheckpoints) do
                 local cp = entry.cp
                 local originalIndex = entry.originalIndex
-                local distText = hasPed and string.format('%.1f м', entry.distance) or '---'
+                local distText = hasPed and string.format('%.1f Рј', entry.distance) or '---'
 
                 imgui.PushIDInt(originalIndex)
                 imgui.Text(string.format('#%d | %.1f, %.1f, %.1f | %s', displayIndex, cp.x, cp.y, cp.z, u8(distText)))
                 imgui.SameLine()
-                if imgui.SmallButton(u8'Чекпоинт') then
+                if imgui.SmallButton(u8'Р§РµРєРїРѕРёРЅС‚') then
                     setExtraTarget(cp.x, cp.y, cp.z)
                 end
                 imgui.SameLine()
-                if imgui.SmallButton(u8'Удалить') then
+                if imgui.SmallButton(u8'РЈРґР°Р»РёС‚СЊ') then
                     table.remove(RS.extraCheckpoints, originalIndex)
                     saveConfig()
                 end
@@ -2369,7 +2369,7 @@ end, function()
 end)
 
 -- =========================================
--- ОСНОВНОЙ ЦИКЛ И СОБЫТИЯ
+-- РћРЎРќРћР’РќРћР™ Р¦РРљР› Р РЎРћР‘Р«РўРРЇ
 -- =========================================
 
 function main()
@@ -2384,14 +2384,14 @@ function main()
 
     registerActivationCommand(RS.activationCommand)
 
-    message('Скрипт загружен. Версия ' .. tostring(CURRENT_VERSION))
-    message('Загружено точек: ' .. #RS.points)
+    message('РЎРєСЂРёРїС‚ Р·Р°РіСЂСѓР¶РµРЅ. Р’РµСЂСЃРёСЏ ' .. tostring(CURRENT_VERSION))
+    message('Р—Р°РіСЂСѓР¶РµРЅРѕ С‚РѕС‡РµРє: ' .. #RS.points)
 
     if zoneLoaded then
-        message('Координаты последней зоны загружены.')
+        message('РљРѕРѕСЂРґРёРЅР°С‚С‹ РїРѕСЃР»РµРґРЅРµР№ Р·РѕРЅС‹ Р·Р°РіСЂСѓР¶РµРЅС‹.')
     end
 
-    message('Открыть меню: /' .. tostring(RS.activationCommand or 'trmap'))
+    message('РћС‚РєСЂС‹С‚СЊ РјРµРЅСЋ: /' .. tostring(RS.activationCommand or 'trmap'))
     checkUpdateAvailability(false)
 
     local flipStartTime = nil
@@ -2481,7 +2481,7 @@ function sampev.onCreateGangZone(zoneId, squareStart, squareEnd, color)
     RS.mainZoneActive = true
     saveConfig()
 
-    message('Настоящая территория кладов обнаружена!')
+    message('РќР°СЃС‚РѕСЏС‰Р°СЏ С‚РµСЂСЂРёС‚РѕСЂРёСЏ РєР»Р°РґРѕРІ РѕР±РЅР°СЂСѓР¶РµРЅР°!')
     checkPointsInZone()
 end
 
@@ -2493,7 +2493,7 @@ function sampev.onGangZoneDestroy(zoneId)
     clearMainPickups()
     clearPointBlips()
     RS.radarPoints = {}
-    message('Территория исчезла. Восстанавливаю...')
+    message('РўРµСЂСЂРёС‚РѕСЂРёСЏ РёСЃС‡РµР·Р»Р°. Р’РѕСЃСЃС‚Р°РЅР°РІР»РёРІР°СЋ...')
 
     restoreZone()
     RS.kladZone = nil
@@ -2503,13 +2503,13 @@ restoreZone = function()
     local left, up, right, down = RS.zone.left, RS.zone.up, RS.zone.right, RS.zone.down
     if not (left and up and right and down) then
         RS.mainZoneActive = false
-        message('Не удалось восстановить территорию: координаты не сохранены.')
+        message('РќРµ СѓРґР°Р»РѕСЃСЊ РІРѕСЃСЃС‚Р°РЅРѕРІРёС‚СЊ С‚РµСЂСЂРёС‚РѕСЂРёСЋ: РєРѕРѕСЂРґРёРЅР°С‚С‹ РЅРµ СЃРѕС…СЂР°РЅРµРЅС‹.')
         return false
     end
 
     if left == right or up == down then
         RS.mainZoneActive = false
-        message('Не удалось восстановить территорию: координаты некорректны.')
+        message('РќРµ СѓРґР°Р»РѕСЃСЊ РІРѕСЃСЃС‚Р°РЅРѕРІРёС‚СЊ С‚РµСЂСЂРёС‚РѕСЂРёСЋ: РєРѕРѕСЂРґРёРЅР°С‚С‹ РЅРµРєРѕСЂСЂРµРєС‚РЅС‹.')
         return false
     end
 
@@ -2517,7 +2517,7 @@ restoreZone = function()
     addGangZone(RS.restoreZoneId, left, up, right, down, RS.restoreColor)
 
     RS.mainZoneActive = true
-    message('Территория восстановлена.')
+    message('РўРµСЂСЂРёС‚РѕСЂРёСЏ РІРѕСЃСЃС‚Р°РЅРѕРІР»РµРЅР°.')
     return true
 end
 
@@ -2564,11 +2564,11 @@ function sampev.onServerMessage(color, text)
 
     local lowerText = text:lower()
 
-    if text:find('Вы успешно достали из клада', 1, true)
-        or text:find('достали из клада', 1, true)
-        or text:find('открыли клад', 1, true)
-        or text:find('откопали клад', 1, true)
-        or text:find('выкопали клад', 1, true)
+    if text:find('Р’С‹ СѓСЃРїРµС€РЅРѕ РґРѕСЃС‚Р°Р»Рё РёР· РєР»Р°РґР°', 1, true)
+        or text:find('РґРѕСЃС‚Р°Р»Рё РёР· РєР»Р°РґР°', 1, true)
+        or text:find('РѕС‚РєСЂС‹Р»Рё РєР»Р°Рґ', 1, true)
+        or text:find('РѕС‚РєРѕРїР°Р»Рё РєР»Р°Рґ', 1, true)
+        or text:find('РІС‹РєРѕРїР°Р»Рё РєР»Р°Рґ', 1, true)
     then
         startTreasureDropWindow()
         flushPendingExtraCheckpoint()
@@ -2593,7 +2593,7 @@ function sampev.onServerMessage(color, text)
     local myNick = sampGetPlayerNickname(playerId)
     if myNick
         and text:find(myNick, 1, true)
-        and text:find('начал что-то копать', 1, true)
+        and text:find('РЅР°С‡Р°Р» С‡С‚Рѕ-С‚Рѕ РєРѕРїР°С‚СЊ', 1, true)
     then
         autoSaveCurrentPosition()
     end
@@ -2620,7 +2620,7 @@ end
 
 function sampev.onDisplayGameText(style, time, text)
     if type(text) ~= 'string' then return end
-    if text:find('~b~ЊO€ѓPA‹‡•EM!~n~~b~‹‘ HAЋ‡… €OHY K‡AѓA!', 1, true) then
-        message('Зона найдена!')
+    if text:find('~b~РЉOв‚¬С“PAвЂ№вЂЎвЂўEM!~n~~b~вЂ№вЂ HAР‹вЂЎвЂ¦ в‚¬OHY KвЂЎAС“A!', 1, true) then
+        message('Р—РѕРЅР° РЅР°Р№РґРµРЅР°!')
     end
 end
