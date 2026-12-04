@@ -1356,7 +1356,7 @@ local function downloadWithBusyRetry(url, destPath, onFinished)
                 local stableTicks = 0
 
                 for _ = 1, 150 do
-                    wait(100)
+                    wait(200)
                     if finished then return end
 
                     local curSize = getFileSize(destPath)
