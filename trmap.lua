@@ -2190,7 +2190,7 @@ end
 local function startUpdateWorker()
     lua_thread.create(function()
         while not pendingUpdate do
-            wait(100)
+            wait(150)
         end
 
         local info = pendingUpdate
