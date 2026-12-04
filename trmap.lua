@@ -1,7 +1,7 @@
 script_author('lovandog')
 script_name('Карта Кладов')
 
-local CURRENT_VERSION = '0.1'
+local CURRENT_VERSION = '0.2'
 local UPDATE_JSON_URL = 'https://raw.githubusercontent.com/firstlyday/trhunter/refs/heads/main/update.json'
 
 local sampev = require 'lib.samp.events'
